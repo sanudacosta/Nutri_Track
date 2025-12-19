@@ -7,13 +7,13 @@ import '../../../../core/utils/network_utils.dart';
 import '../models/user_model.dart';
 
 /// Authentication Remote Data Source
-/// 
+///
 /// Common login issues and solutions:
 /// 1. App hangs on login: Usually network connectivity or Firebase timeout
 /// 2. "No address associated with hostname": DNS/network issue
 /// 3. "Network request failed": Poor internet connection
 /// 4. App takes too long: Firebase servers may be slow
-/// 
+///
 /// Implemented fixes:
 /// - 30s timeout on Firebase Auth
 /// - 15s timeout on Firestore operations
@@ -61,39 +61,45 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
     required String password,
   }) async {
     try {
-      developer.log('🔐 Starting sign in for: $email', name: 'Auth');
-      
+      developer.log('Starting sign in for: $email', name: 'Auth');
+
       // Check network connectivity first
       final hasNetwork = await NetworkUtils.hasNetworkConnection();
       if (!hasNetwork) {
-        developer.log('❌ No network connection detected', name: 'Auth');
+        developer.log('No network connection detected', name: 'Auth');
         throw Exception(NetworkUtils.getNetworkErrorMessage());
       }
-      
+
       final canReachFirebase = await NetworkUtils.canReachFirebase();
       if (!canReachFirebase) {
-        developer.log('❌ Cannot reach Firebase servers', name: 'Auth');
-        throw Exception('Cannot reach authentication server. Please check your internet connection and try again.');
+        developer.log('Cannot reach Firebase servers', name: 'Auth');
+        throw Exception(
+          'Cannot reach authentication server. Please check your internet connection and try again.',
+        );
       }
-      
+
       // Add timeout to prevent hanging
-      final credential = await firebaseAuth.signInWithEmailAndPassword(
-        email: email,
-        password: password,
-      ).timeout(
-        const Duration(seconds: 30),
-        onTimeout: () {
-          developer.log('⏰ Sign in timed out after 30 seconds', name: 'Auth');
-          throw Exception('Sign in timed out. Please check your internet connection and try again.');
-        },
-      );
+      final credential = await firebaseAuth
+          .signInWithEmailAndPassword(email: email, password: password)
+          .timeout(
+            const Duration(seconds: 30),
+            onTimeout: () {
+              developer.log('Sign in timed out after 30 seconds', name: 'Auth');
+              throw Exception(
+                'Sign in timed out. Please check your internet connection and try again.',
+              );
+            },
+          );
 
       if (credential.user == null) {
-        developer.log('❌ Sign in failed: credential.user is null', name: 'Auth');
+        developer.log('Sign in failed: credential.user is null', name: 'Auth');
         throw Exception('Failed to sign in');
       }
 
-      developer.log('✅ Firebase Auth successful, uid: ${credential.user!.uid}', name: 'Auth');
+      developer.log(
+        'Firebase Auth successful, uid: ${credential.user!.uid}',
+        name: 'Auth',
+      );
 
       // Get user data from Firestore with timeout
       final userDoc = await firestore
@@ -103,15 +109,20 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
           .timeout(
             const Duration(seconds: 15),
             onTimeout: () {
-              developer.log('⏰ Firestore get timed out after 15 seconds', name: 'Auth');
-              throw Exception('Database connection timed out. Please check your internet connection.');
+              developer.log(
+                'Firestore get timed out after 15 seconds',
+                name: 'Auth',
+              );
+              throw Exception(
+                'Database connection timed out. Please check your internet connection.',
+              );
             },
           );
 
-      developer.log('📄 Firestore doc exists: ${userDoc.exists}', name: 'Auth');
+      developer.log('Firestore doc exists: ${userDoc.exists}', name: 'Auth');
 
       if (!userDoc.exists) {
-        developer.log('📝 Creating new user document...', name: 'Auth');
+        developer.log('Creating new user document...', name: 'Auth');
         // Create user document if it doesn't exist
         final userModel = UserModel(
           id: credential.user!.uid,
@@ -131,44 +142,58 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
             .timeout(
               const Duration(seconds: 15),
               onTimeout: () {
-                developer.log('⏰ Firestore set timed out after 15 seconds', name: 'Auth');
-                throw Exception('Failed to create user profile. Please check your internet connection.');
+                developer.log(
+                  'Firestore set timed out after 15 seconds',
+                  name: 'Auth',
+                );
+                throw Exception(
+                  'Failed to create user profile. Please check your internet connection.',
+                );
               },
             );
 
-        developer.log('✅ User document created successfully', name: 'Auth');
+        developer.log('User document created successfully', name: 'Auth');
         return userModel;
       }
 
-      developer.log('📄 Parsing existing user document...', name: 'Auth');
+      developer.log('Parsing existing user document...', name: 'Auth');
       final data = userDoc.data();
-      developer.log('📄 Document data: $data', name: 'Auth');
-      
+      developer.log('Document data: $data', name: 'Auth');
+
       final userModel = UserModel.fromFirestore(userDoc);
-      developer.log('✅ User model created: ${userModel.email}', name: 'Auth');
+      developer.log('User model created: ${userModel.email}', name: 'Auth');
       return userModel;
     } on FirebaseAuthException catch (e) {
-      developer.log('❌ FirebaseAuthException: ${e.code}', name: 'Auth');
+      developer.log('FirebaseAuthException: ${e.code}', name: 'Auth');
       throw Exception(_getAuthErrorMessage(e.code));
     } on FirebaseException catch (e) {
-      developer.log('❌ FirebaseException: ${e.code}', name: 'Auth');
+      developer.log('FirebaseException: ${e.code}', name: 'Auth');
       throw Exception(_getAuthErrorMessage(e.code));
     } catch (e, stackTrace) {
-      developer.log('❌ Exception: $e', name: 'Auth', error: e, stackTrace: stackTrace);
-      
+      developer.log(
+        'Exception: $e',
+        name: 'Auth',
+        error: e,
+        stackTrace: stackTrace,
+      );
+
       // Handle specific error types
       if (e.toString().contains('invalid-credential') ||
           e.toString().contains('INVALID_LOGIN_CREDENTIALS')) {
         throw Exception('Invalid email or password');
       } else if (e.toString().contains('network') ||
-                 e.toString().contains('timeout') ||
-                 e.toString().contains('connection') ||
-                 e.toString().contains('No address associated with hostname')) {
-        throw Exception('Network connection failed. Please check your internet connection and try again.');
+          e.toString().contains('timeout') ||
+          e.toString().contains('connection') ||
+          e.toString().contains('No address associated with hostname')) {
+        throw Exception(
+          'Network connection failed. Please check your internet connection and try again.',
+        );
       } else if (e.toString().contains('timed out')) {
-        throw Exception('Request timed out. Please check your internet connection and try again.');
+        throw Exception(
+          'Request timed out. Please check your internet connection and try again.',
+        );
       }
-      
+
       rethrow;
     }
   }

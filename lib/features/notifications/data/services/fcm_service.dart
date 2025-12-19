@@ -1,4 +1,4 @@
-import 'package:firebase_messaging/firebase_messaging.dart' as firebase_messaging;
+// import 'package:firebase_messaging/firebase_messaging.dart' as firebase_messaging;
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
 import '../models/notification_model.dart';
@@ -11,7 +11,8 @@ class FCMService {
   FCMService._internal();
 
   final FirebaseMessaging _messaging = FirebaseMessaging.instance;
-  final LocalNotificationService _localNotifications = LocalNotificationService();
+  final LocalNotificationService _localNotifications =
+      LocalNotificationService();
   bool _initialized = false;
 
   // Initialize FCM
@@ -23,7 +24,7 @@ class FCMService {
       await _requestPermission().timeout(
         const Duration(seconds: 10),
         onTimeout: () {
-          debugPrint('⚠️ FCM permission request timed out');
+          debugPrint('FCM permission request timed out');
         },
       );
 
@@ -31,7 +32,7 @@ class FCMService {
       final token = await getToken().timeout(
         const Duration(seconds: 15),
         onTimeout: () {
-          debugPrint('⚠️ FCM token request timed out');
+          debugPrint('FCM token request timed out');
           return null;
         },
       );
@@ -41,9 +42,9 @@ class FCMService {
       _configureMessageHandlers();
 
       _initialized = true;
-      debugPrint('✅ FCM service initialized successfully');
+      debugPrint('FCM service initialized successfully');
     } catch (e) {
-      debugPrint('⚠️ FCM initialization failed: $e');
+      debugPrint('FCM initialization failed: $e');
       // Still mark as initialized to prevent retry loops
       // App can function without FCM
       _initialized = true;
@@ -53,24 +54,26 @@ class FCMService {
   // Request notification permission
   Future<void> _requestPermission() async {
     try {
-      final settings = await _messaging.requestPermission(
-        alert: true,
-        announcement: false,
-        badge: true,
-        carPlay: false,
-        criticalAlert: false,
-        provisional: false,
-        sound: true,
-      ).timeout(
-        const Duration(seconds: 10),
-        onTimeout: () {
-          debugPrint('⚠️ FCM permission request timed out');
-          throw Exception('FCM permission request timed out');
-        },
-      );
+      final settings = await _messaging
+          .requestPermission(
+            alert: true,
+            announcement: false,
+            badge: true,
+            carPlay: false,
+            criticalAlert: false,
+            provisional: false,
+            sound: true,
+          )
+          .timeout(
+            const Duration(seconds: 10),
+            onTimeout: () {
+              debugPrint('FCM permission request timed out');
+              throw Exception('FCM permission request timed out');
+            },
+          );
       debugPrint('FCM Permission Status: ${settings.authorizationStatus}');
     } catch (e) {
-      debugPrint('⚠️ Error requesting FCM permissions: $e');
+      debugPrint('Error requesting FCM permissions: $e');
     }
   }
 
@@ -80,15 +83,17 @@ class FCMService {
       return await _messaging.getToken().timeout(
         const Duration(seconds: 10),
         onTimeout: () {
-          debugPrint('⚠️ FCM getToken timed out');
+          debugPrint('FCM getToken timed out');
           return null;
         },
       );
     } catch (e) {
-      debugPrint('⚠️ Error getting FCM token: $e');
+      debugPrint('Error getting FCM token: $e');
       // Common error in emulators - Firebase Installations Service unavailable
-      if (e.toString().contains('Firebase Installations Service is unavailable')) {
-        debugPrint('💡 This is normal in emulators without Google Play Services');
+      if (e.toString().contains(
+        'Firebase Installations Service is unavailable',
+      )) {
+        debugPrint('This is normal in emulators without Google Play Services');
       }
       return null;
     }
@@ -129,7 +134,7 @@ class FCMService {
   // Handle foreground messages
   void _handleForegroundMessage(RemoteMessage message) {
     debugPrint('Received foreground message: ${message.messageId}');
-    
+
     // Convert to local notification and show
     final notification = _convertToNotificationModel(message);
     _localNotifications.showNotification(notification);
@@ -138,7 +143,7 @@ class FCMService {
   // Handle background message tap
   void _handleBackgroundMessageTap(RemoteMessage message) {
     debugPrint('Background message tapped: ${message.messageId}');
-    
+
     // TODO: Handle navigation based on notification data
     _handleNotificationTap(message.data);
   }
@@ -172,8 +177,9 @@ class FCMService {
       priority: priority,
       isLocal: false,
       data: message.data,
-      imageUrl: message.notification?.android?.imageUrl ?? 
-               message.notification?.apple?.imageUrl,
+      imageUrl:
+          message.notification?.android?.imageUrl ??
+          message.notification?.apple?.imageUrl,
     );
   }
 
@@ -182,9 +188,9 @@ class FCMService {
     // TODO: Implement navigation based on notification data
     final type = data['type'];
     final actionUrl = data['action_url'];
-    
+
     debugPrint('Handling notification tap - Type: $type, Action: $actionUrl');
-    
+
     // Add navigation logic here based on your app's routing
   }
 
@@ -203,7 +209,7 @@ class FCMService {
 @pragma('vm:entry-point')
 Future<void> firebaseMessagingBackgroundHandler(RemoteMessage message) async {
   debugPrint('Background message received: ${message.messageId}');
-  
+
   // Handle background message processing here
   // Note: UI operations are not available in background handler
 }

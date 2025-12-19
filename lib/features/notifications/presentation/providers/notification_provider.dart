@@ -17,7 +17,7 @@ part 'notification_provider.g.dart';
 @Riverpod(keepAlive: true)
 class NotificationSettingsNotifier extends _$NotificationSettingsNotifier {
   static const String _settingsKey = 'notification_settings';
-  
+
   @override
   Future<NotificationSettings> build() async {
     return await _loadSettings();
@@ -27,7 +27,7 @@ class NotificationSettingsNotifier extends _$NotificationSettingsNotifier {
   Future<NotificationSettings> _loadSettings() async {
     final prefs = await SharedPreferences.getInstance();
     final jsonString = prefs.getString(_settingsKey);
-    
+
     if (jsonString != null) {
       try {
         final json = jsonDecode(jsonString) as Map<String, dynamic>;
@@ -36,7 +36,7 @@ class NotificationSettingsNotifier extends _$NotificationSettingsNotifier {
         // Return default settings on error
       }
     }
-    
+
     return const NotificationSettings(); // Default settings
   }
 
@@ -51,7 +51,7 @@ class NotificationSettingsNotifier extends _$NotificationSettingsNotifier {
   Future<void> updateMealReminders(bool enabled) async {
     final currentSettings = await future;
     final newSettings = currentSettings.copyWith(mealReminders: enabled);
-    
+
     state = AsyncValue.data(newSettings);
     await _saveSettings(newSettings);
     await _scheduleNotifications();
@@ -61,9 +61,9 @@ class NotificationSettingsNotifier extends _$NotificationSettingsNotifier {
   Future<void> updateMealTime(String meal, TimeOfDay time) async {
     final currentSettings = await future;
     NotificationSettings newSettings;
-    
+
     final timeMap = {'hour': time.hour, 'minute': time.minute};
-    
+
     switch (meal) {
       case 'breakfast':
         newSettings = currentSettings.copyWith(breakfastTime: timeMap);
@@ -77,16 +77,25 @@ class NotificationSettingsNotifier extends _$NotificationSettingsNotifier {
       default:
         return;
     }
-    
+
     state = AsyncValue.data(newSettings);
     await _saveSettings(newSettings);
-    
+
     // Update the reliable meal reminder service
     final mealReminderService = MealReminderService();
     mealReminderService.updateMealTimes(
-      breakfast: TimeOfDay(hour: newSettings.breakfastTime['hour']!, minute: newSettings.breakfastTime['minute']!),
-      lunch: TimeOfDay(hour: newSettings.lunchTime['hour']!, minute: newSettings.lunchTime['minute']!),
-      dinner: TimeOfDay(hour: newSettings.dinnerTime['hour']!, minute: newSettings.dinnerTime['minute']!),
+      breakfast: TimeOfDay(
+        hour: newSettings.breakfastTime['hour']!,
+        minute: newSettings.breakfastTime['minute']!,
+      ),
+      lunch: TimeOfDay(
+        hour: newSettings.lunchTime['hour']!,
+        minute: newSettings.lunchTime['minute']!,
+      ),
+      dinner: TimeOfDay(
+        hour: newSettings.dinnerTime['hour']!,
+        minute: newSettings.dinnerTime['minute']!,
+      ),
     );
   }
 
@@ -97,7 +106,7 @@ class NotificationSettingsNotifier extends _$NotificationSettingsNotifier {
       waterReminders: enabled,
       waterReminderInterval: interval ?? currentSettings.waterReminderInterval,
     );
-    
+
     state = AsyncValue.data(newSettings);
     await _saveSettings(newSettings);
     await _scheduleNotifications();
@@ -107,7 +116,7 @@ class NotificationSettingsNotifier extends _$NotificationSettingsNotifier {
   Future<void> updateWeightReminders(bool enabled) async {
     final currentSettings = await future;
     final newSettings = currentSettings.copyWith(weightReminders: enabled);
-    
+
     state = AsyncValue.data(newSettings);
     await _saveSettings(newSettings);
     await _scheduleNotifications();
@@ -117,7 +126,7 @@ class NotificationSettingsNotifier extends _$NotificationSettingsNotifier {
   Future<void> updateGoalAchievements(bool enabled) async {
     final currentSettings = await future;
     final newSettings = currentSettings.copyWith(goalAchievements: enabled);
-    
+
     state = AsyncValue.data(newSettings);
     await _saveSettings(newSettings);
   }
@@ -126,7 +135,7 @@ class NotificationSettingsNotifier extends _$NotificationSettingsNotifier {
   Future<void> updateWeeklyReports(bool enabled) async {
     final currentSettings = await future;
     final newSettings = currentSettings.copyWith(weeklyReports: enabled);
-    
+
     state = AsyncValue.data(newSettings);
     await _saveSettings(newSettings);
   }
@@ -135,7 +144,7 @@ class NotificationSettingsNotifier extends _$NotificationSettingsNotifier {
   Future<void> updateTipsAndArticles(bool enabled) async {
     final currentSettings = await future;
     final newSettings = currentSettings.copyWith(tipsAndArticles: enabled);
-    
+
     state = AsyncValue.data(newSettings);
     await _saveSettings(newSettings);
   }
@@ -144,25 +153,25 @@ class NotificationSettingsNotifier extends _$NotificationSettingsNotifier {
   Future<void> _scheduleNotifications() async {
     final settings = await future;
     final localService = LocalNotificationService();
-    
+
     // Cancel existing notifications
     await localService.cancelAllNotifications();
-    
+
     // Schedule meal reminders
     if (settings.mealReminders) {
       await _scheduleMealReminders(settings, localService);
     }
-    
+
     // Schedule water reminders
     if (settings.waterReminders) {
       await _scheduleWaterReminders(settings, localService);
     }
-    
+
     // Schedule weight reminders
     if (settings.weightReminders) {
       await _scheduleWeightReminders(localService);
     }
-    
+
     // Debug: Show pending notifications
     await localService.debugPendingNotifications();
   }
@@ -185,12 +194,15 @@ class NotificationSettingsNotifier extends _$NotificationSettingsNotifier {
         minute: timeMap['minute']!,
       );
 
-      debugPrint('🕐 Scheduling $mealName reminder for ${time.hour}:${time.minute.toString().padLeft(2, '0')}');
+      debugPrint(
+        '🕐 Scheduling $mealName reminder for ${time.hour}:${time.minute.toString().padLeft(2, '0')}',
+      );
 
       final notification = NotificationModel(
         id: '${type.id}_${DateTime.now().millisecondsSinceEpoch}',
         title: '${type.emoji} Time for ${mealName.capitalize()}!',
-        body: 'Don\'t forget to log your $mealName to stay on track with your nutrition goals.',
+        body:
+            'Don\'t forget to log your $mealName to stay on track with your nutrition goals.',
         type: type,
         createdAt: DateTime.now(),
         isLocal: true,
@@ -201,8 +213,8 @@ class NotificationSettingsNotifier extends _$NotificationSettingsNotifier {
         notification: notification,
         time: time,
       );
-      
-      debugPrint('✅ Scheduled $mealName reminder (ID: ${notification.id})');
+
+      debugPrint(' Scheduled $mealName reminder (ID: ${notification.id})');
     }
   }
 
@@ -213,9 +225,9 @@ class NotificationSettingsNotifier extends _$NotificationSettingsNotifier {
   ) async {
     // Schedule water reminder every X hours during awake time
     final startHour = 8; // 8 AM
-    final endHour = 22;  // 10 PM
+    final endHour = 22; // 10 PM
     final interval = settings.waterReminderInterval;
-    
+
     for (int hour = startHour; hour < endHour; hour += interval) {
       final notification = NotificationModel(
         id: 'water_${hour}_${DateTime.now().millisecondsSinceEpoch}',
@@ -235,7 +247,9 @@ class NotificationSettingsNotifier extends _$NotificationSettingsNotifier {
   }
 
   // Schedule weight reminders (weekly)
-  Future<void> _scheduleWeightReminders(LocalNotificationService localService) async {
+  Future<void> _scheduleWeightReminders(
+    LocalNotificationService localService,
+  ) async {
     final notification = NotificationModel(
       id: 'weight_reminder_${DateTime.now().millisecondsSinceEpoch}',
       title: '⚖️ Weekly Weigh-in',
@@ -254,12 +268,18 @@ class NotificationSettingsNotifier extends _$NotificationSettingsNotifier {
   DateTime _getNextWeeklyReminderTime() {
     final now = DateTime.now();
     var nextSunday = now.add(Duration(days: 7 - now.weekday));
-    nextSunday = DateTime(nextSunday.year, nextSunday.month, nextSunday.day, 8, 0);
-    
+    nextSunday = DateTime(
+      nextSunday.year,
+      nextSunday.month,
+      nextSunday.day,
+      8,
+      0,
+    );
+
     if (nextSunday.isBefore(now)) {
       nextSunday = nextSunday.add(const Duration(days: 7));
     }
-    
+
     return nextSunday;
   }
 }
@@ -268,7 +288,7 @@ class NotificationSettingsNotifier extends _$NotificationSettingsNotifier {
 @riverpod
 class NotificationHistoryNotifier extends _$NotificationHistoryNotifier {
   static const String _historyKey = 'notification_history';
-  
+
   @override
   Future<List<NotificationModel>> build() async {
     return await _loadHistory();
@@ -278,25 +298,30 @@ class NotificationHistoryNotifier extends _$NotificationHistoryNotifier {
   Future<List<NotificationModel>> _loadHistory() async {
     final prefs = await SharedPreferences.getInstance();
     final jsonString = prefs.getString(_historyKey);
-    
+
     if (jsonString != null) {
       try {
         final jsonList = jsonDecode(jsonString) as List;
         return jsonList
-            .map((json) => NotificationModel.fromJson(json as Map<String, dynamic>))
+            .map(
+              (json) =>
+                  NotificationModel.fromJson(json as Map<String, dynamic>),
+            )
             .toList();
       } catch (e) {
         debugPrint('Error loading notification history: $e');
       }
     }
-    
+
     return [];
   }
 
   // Save notification history
   Future<void> _saveHistory(List<NotificationModel> history) async {
     final prefs = await SharedPreferences.getInstance();
-    final jsonList = history.map((notification) => notification.toJson()).toList();
+    final jsonList = history
+        .map((notification) => notification.toJson())
+        .toList();
     final jsonString = jsonEncode(jsonList);
     await prefs.setString(_historyKey, jsonString);
   }
@@ -305,10 +330,10 @@ class NotificationHistoryNotifier extends _$NotificationHistoryNotifier {
   Future<void> addNotification(NotificationModel notification) async {
     final currentHistory = await future;
     final newHistory = [notification, ...currentHistory];
-    
+
     // Keep only last 50 notifications
     final limitedHistory = newHistory.take(50).toList();
-    
+
     state = AsyncValue.data(limitedHistory);
     await _saveHistory(limitedHistory);
   }
@@ -321,7 +346,7 @@ class NotificationHistoryNotifier extends _$NotificationHistoryNotifier {
           ? notification.copyWith(isRead: true)
           : notification;
     }).toList();
-    
+
     state = AsyncValue.data(updatedHistory);
     await _saveHistory(updatedHistory);
   }
@@ -347,9 +372,9 @@ class TestNotificationNotifier extends _$TestNotificationNotifier {
   // Send test notifications using Timer
   Future<void> sendTestNotification() async {
     state = true;
-    
+
     final localService = ref.read(localNotificationServiceProvider);
-    
+
     // Immediate notification
     final immediateNotification = NotificationModel(
       id: 'immediate_test_${DateTime.now().millisecondsSinceEpoch}',
@@ -358,9 +383,9 @@ class TestNotificationNotifier extends _$TestNotificationNotifier {
       type: NotificationType.adminAnnouncement,
       createdAt: DateTime.now(),
     );
-    
+
     await localService.showNotification(immediateNotification);
-    
+
     // Use Timer for delayed notification
     Timer(const Duration(seconds: 5), () async {
       final delayedNotification = NotificationModel(
@@ -370,10 +395,10 @@ class TestNotificationNotifier extends _$TestNotificationNotifier {
         type: NotificationType.adminAnnouncement,
         createdAt: DateTime.now(),
       );
-      
+
       await localService.showNotification(delayedNotification);
     });
-    
+
     // Reset state after 3 seconds
     await Future.delayed(const Duration(seconds: 3));
     state = false;

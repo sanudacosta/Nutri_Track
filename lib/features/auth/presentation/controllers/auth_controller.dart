@@ -32,40 +32,58 @@ class AuthController extends StateNotifier<AuthState> {
     required SignUpWithEmailPassword signUpWithEmailPassword,
     required SignInWithGoogle signInWithGoogle,
     required SignOut signOut,
-  })  : _signInWithEmailPassword = signInWithEmailPassword,
-        _signUpWithEmailPassword = signUpWithEmailPassword,
-        _signInWithGoogle = signInWithGoogle,
-        _signOut = signOut,
-        super(const AuthState.initial());
+  }) : _signInWithEmailPassword = signInWithEmailPassword,
+       _signUpWithEmailPassword = signUpWithEmailPassword,
+       _signInWithGoogle = signInWithGoogle,
+       _signOut = signOut,
+       super(const AuthState.initial());
 
   Future<void> signInWithEmailPassword(String email, String password) async {
-    developer.log('🔐 AuthController: Starting sign in...', name: 'AuthController');
+    developer.log(
+      'AuthController: Starting sign in...',
+      name: 'AuthController',
+    );
     state = const AuthState.loading();
-    
+
     try {
       // Add an overall timeout for the entire operation
-      final result = await _signInWithEmailPassword(
-        SignInParams(email: email, password: password),
-      ).timeout(
-        const Duration(seconds: 45),
-        onTimeout: () {
-          developer.log('⏰ AuthController: Sign in operation timed out', name: 'AuthController');
-          throw Exception('Sign in took too long. Please check your internet connection and try again.');
-        },
-      );
-      
+      final result =
+          await _signInWithEmailPassword(
+            SignInParams(email: email, password: password),
+          ).timeout(
+            const Duration(seconds: 45),
+            onTimeout: () {
+              developer.log(
+                ' AuthController: Sign in operation timed out',
+                name: 'AuthController',
+              );
+              throw Exception(
+                'Sign in took too long. Please check your internet connection and try again.',
+              );
+            },
+          );
+
       result.fold(
         (failure) {
-          developer.log('❌ AuthController: Sign in failed: ${failure.message}', name: 'AuthController');
+          developer.log(
+            ' AuthController: Sign in failed: ${failure.message}',
+            name: 'AuthController',
+          );
           state = AuthState.error(failure.message);
         },
         (user) {
-          developer.log('✅ AuthController: Sign in successful: ${user.email}', name: 'AuthController');
+          developer.log(
+            ' AuthController: Sign in successful: ${user.email}',
+            name: 'AuthController',
+          );
           state = AuthState.authenticated(user);
         },
       );
     } catch (e) {
-      developer.log('❌ AuthController: Exception during sign in: $e', name: 'AuthController');
+      developer.log(
+        ' AuthController: Exception during sign in: $e',
+        name: 'AuthController',
+      );
       state = AuthState.error(e.toString().replaceAll('Exception: ', ''));
     }
   }
@@ -76,15 +94,11 @@ class AuthController extends StateNotifier<AuthState> {
     String displayName,
   ) async {
     state = const AuthState.loading();
-    
+
     final result = await _signUpWithEmailPassword(
-      SignUpParams(
-        email: email,
-        password: password,
-        displayName: displayName,
-      ),
+      SignUpParams(email: email, password: password, displayName: displayName),
     );
-    
+
     result.fold(
       (failure) => state = AuthState.error(failure.message),
       (user) => state = AuthState.authenticated(user),
@@ -93,9 +107,9 @@ class AuthController extends StateNotifier<AuthState> {
 
   Future<void> signInWithGoogle() async {
     state = const AuthState.loading();
-    
+
     final result = await _signInWithGoogle(NoParams());
-    
+
     result.fold(
       (failure) => state = AuthState.error(failure.message),
       (user) => state = AuthState.authenticated(user),
@@ -104,9 +118,9 @@ class AuthController extends StateNotifier<AuthState> {
 
   Future<void> signOut() async {
     state = const AuthState.loading();
-    
+
     final result = await _signOut(NoParams());
-    
+
     result.fold(
       (failure) => state = AuthState.error(failure.message),
       (_) => state = const AuthState.unauthenticated(),
@@ -115,12 +129,13 @@ class AuthController extends StateNotifier<AuthState> {
 }
 
 // Provider
-final authControllerProvider =
-    StateNotifierProvider<AuthController, AuthState>((ref) {
-  return AuthController(
-    signInWithEmailPassword: ref.watch(signInWithEmailPasswordProvider),
-    signUpWithEmailPassword: ref.watch(signUpWithEmailPasswordProvider),
-    signInWithGoogle: ref.watch(signInWithGoogleProvider),
-    signOut: ref.watch(signOutProvider),
-  );
-});
+final authControllerProvider = StateNotifierProvider<AuthController, AuthState>(
+  (ref) {
+    return AuthController(
+      signInWithEmailPassword: ref.watch(signInWithEmailPasswordProvider),
+      signUpWithEmailPassword: ref.watch(signUpWithEmailPasswordProvider),
+      signInWithGoogle: ref.watch(signInWithGoogleProvider),
+      signOut: ref.watch(signOutProvider),
+    );
+  },
+);

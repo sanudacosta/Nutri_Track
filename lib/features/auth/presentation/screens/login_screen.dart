@@ -30,13 +30,19 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   }
 
   void _handleLogin() {
-    developer.log('🔘 Login button pressed (attempt ${_retryCount + 1})', name: 'LoginScreen');
+    developer.log(
+      'Login button pressed (attempt ${_retryCount + 1})',
+      name: 'LoginScreen',
+    );
     setState(() {
       _autoValidate = true;
       _retryCount++;
     });
     if (_formKey.currentState!.validate()) {
-      developer.log('✅ Form validated, calling signInWithEmailPassword', name: 'LoginScreen');
+      developer.log(
+        ' Form validated, calling signInWithEmailPassword',
+        name: 'LoginScreen',
+      );
       ref
           .read(authControllerProvider.notifier)
           .signInWithEmailPassword(
@@ -55,20 +61,23 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     final authState = ref.watch(authControllerProvider);
 
     ref.listen<AuthState>(authControllerProvider, (previous, next) {
-      developer.log('📱 Auth state changed: $next', name: 'LoginScreen');
+      developer.log('Auth state changed: $next', name: 'LoginScreen');
       next.when(
         initial: () {},
         loading: () {
           developer.log('⏳ Loading...', name: 'LoginScreen');
         },
         authenticated: (user) {
-          developer.log('✅ Authenticated! User: ${user.email}', name: 'LoginScreen');
+          developer.log(
+            ' Authenticated! User: ${user.email}',
+            name: 'LoginScreen',
+          );
           // Navigate to home or setup
           context.go('/home');
         },
         unauthenticated: () {},
         error: (message) {
-          developer.log('❌ Error: $message', name: 'LoginScreen');
+          developer.log(' Error: $message', name: 'LoginScreen');
           ScaffoldMessenger.of(context).hideCurrentSnackBar();
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(

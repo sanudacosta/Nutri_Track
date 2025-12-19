@@ -7,11 +7,13 @@ import '../models/notification_model.dart';
 import '../models/notification_type.dart';
 
 class LocalNotificationService {
-  static final LocalNotificationService _instance = LocalNotificationService._internal();
+  static final LocalNotificationService _instance =
+      LocalNotificationService._internal();
   factory LocalNotificationService() => _instance;
   LocalNotificationService._internal();
 
-  final FlutterLocalNotificationsPlugin _notifications = FlutterLocalNotificationsPlugin();
+  final FlutterLocalNotificationsPlugin _notifications =
+      FlutterLocalNotificationsPlugin();
   bool _initialized = false;
 
   // Initialize the service
@@ -22,7 +24,9 @@ class LocalNotificationService {
     await _requestPermissions();
 
     // Android initialization
-    const androidSettings = AndroidInitializationSettings('@mipmap/ic_launcher');
+    const androidSettings = AndroidInitializationSettings(
+      '@mipmap/ic_launcher',
+    );
 
     // iOS initialization
     const iosSettings = DarwinInitializationSettings(
@@ -49,21 +53,19 @@ class LocalNotificationService {
     if (Platform.isAndroid) {
       // Request notification permission for Android 13+
       await Permission.notification.request();
-      
+
       // For Android 13+ (API level 33+)
       if (await Permission.scheduleExactAlarm.isDenied) {
         await Permission.scheduleExactAlarm.request();
       }
     }
-    
+
     if (Platform.isIOS) {
       await _notifications
-          .resolvePlatformSpecificImplementation<IOSFlutterLocalNotificationsPlugin>()
-          ?.requestPermissions(
-            alert: true,
-            badge: true,
-            sound: true,
-          );
+          .resolvePlatformSpecificImplementation<
+            IOSFlutterLocalNotificationsPlugin
+          >()
+          ?.requestPermissions(alert: true, badge: true, sound: true);
     }
   }
 
@@ -99,8 +101,8 @@ class LocalNotificationService {
 
     // Use exact scheduling for short delays (< 1 minute)
     final isShortDelay = scheduledDate.difference(now).inMinutes < 1;
-    final scheduleMode = isShortDelay 
-        ? AndroidScheduleMode.exactAllowWhileIdle 
+    final scheduleMode = isShortDelay
+        ? AndroidScheduleMode.exactAllowWhileIdle
         : AndroidScheduleMode.inexactAllowWhileIdle;
 
     try {
@@ -111,7 +113,8 @@ class LocalNotificationService {
         scheduledDate,
         _buildNotificationDetails(notification),
         androidScheduleMode: scheduleMode,
-        uiLocalNotificationDateInterpretation: UILocalNotificationDateInterpretation.absoluteTime,
+        uiLocalNotificationDateInterpretation:
+            UILocalNotificationDateInterpretation.absoluteTime,
         payload: notification.id,
       );
     } catch (e) {
@@ -155,13 +158,15 @@ class LocalNotificationService {
       time.minute,
     );
 
-    debugPrint('📅 Current time: ${now.toString()}');
-    debugPrint('⏰ Scheduling notification for: ${scheduledDate.toString()}');
+    debugPrint('Current time: ${now.toString()}');
+    debugPrint('Scheduling notification for: ${scheduledDate.toString()}');
 
     // If the scheduled time has already passed today, schedule for tomorrow
     if (scheduledDate.isBefore(now)) {
       scheduledDate = scheduledDate.add(const Duration(days: 1));
-      debugPrint('⏭️ Time has passed today, rescheduled for tomorrow: ${scheduledDate.toString()}');
+      debugPrint(
+        'Time has passed today, rescheduled for tomorrow: ${scheduledDate.toString()}',
+      );
     }
 
     try {
@@ -172,14 +177,17 @@ class LocalNotificationService {
         scheduledDate,
         _buildNotificationDetails(notification),
         androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
-        uiLocalNotificationDateInterpretation: UILocalNotificationDateInterpretation.absoluteTime,
+        uiLocalNotificationDateInterpretation:
+            UILocalNotificationDateInterpretation.absoluteTime,
         matchDateTimeComponents: DateTimeComponents.time,
         payload: notification.id,
       );
-      
-      debugPrint('✅ Successfully scheduled notification (hashCode: ${notification.hashCode})');
+
+      debugPrint(
+        'Successfully scheduled notification (hashCode: ${notification.hashCode})',
+      );
     } catch (e) {
-      debugPrint('❌ Failed to schedule notification: $e');
+      debugPrint('Failed to schedule notification: $e');
     }
   }
 
@@ -202,14 +210,18 @@ class LocalNotificationService {
   Future<void> debugPendingNotifications() async {
     final pending = await getPendingNotifications();
     debugPrint('📋 Pending notifications count: ${pending.length}');
-    
+
     for (final notification in pending) {
-      debugPrint('  - ID: ${notification.id}, Title: ${notification.title}, Body: ${notification.body}');
+      debugPrint(
+        '  - ID: ${notification.id}, Title: ${notification.title}, Body: ${notification.body}',
+      );
     }
   }
 
   // Build notification details
-  NotificationDetails _buildNotificationDetails(NotificationModel notification) {
+  NotificationDetails _buildNotificationDetails(
+    NotificationModel notification,
+  ) {
     // Android details
     final androidDetails = AndroidNotificationDetails(
       _getChannelId(notification.type),
@@ -219,22 +231,19 @@ class LocalNotificationService {
       priority: _getPriority(notification.priority),
       showWhen: true,
       icon: '@mipmap/ic_launcher',
-      largeIcon: notification.imageUrl != null 
+      largeIcon: notification.imageUrl != null
           ? FilePathAndroidBitmap(notification.imageUrl!)
           : null,
     );
 
-    // iOS details  
+    // iOS details
     const iosDetails = DarwinNotificationDetails(
       presentAlert: true,
       presentBadge: true,
       presentSound: true,
     );
 
-    return NotificationDetails(
-      android: androidDetails,
-      iOS: iosDetails,
-    );
+    return NotificationDetails(android: androidDetails, iOS: iosDetails);
   }
 
   // Get channel ID based on notification type

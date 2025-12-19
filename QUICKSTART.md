@@ -1,6 +1,6 @@
 # Quick Start Guide - NutriTrack
 
-## 🚀 Get Started in 5 Minutes
+## Get Started in 5 Minutes
 
 ### Step 1: Install Dependencies
 ```bash
@@ -17,7 +17,7 @@ dart run build_runner build --delete-conflicting-outputs
 flutter run
 ```
 
-## 📱 First Time Using the App?
+## First Time Using the App?
 
 ### User Flow:
 1. **Splash Screen** → Shows for 2 seconds with animated logo
@@ -33,14 +33,14 @@ flutter run
 - Or use "Continue with Google" for faster sign-up
 
 **Features to Try:**
-- ✅ Sign up with email/password
-- ✅ Sign in with email/password
-- ✅ Sign in with Google (if configured)
-- ✅ View onboarding screens
-- ✅ Skip onboarding
-- ✅ Sign out from home screen
+- Sign up with email/password
+- Sign in with email/password
+- Sign in with Google (if configured)
+- View onboarding screens
+- Skip onboarding
+- Sign out from home screen
 
-## 🔧 Development Commands
+## Development Commands
 
 ### Run Code Generation (After Changes)
 ```bash
@@ -74,7 +74,7 @@ dart run build_runner build --delete-conflicting-outputs
 flutter run
 ```
 
-## 📂 Key Files to Know
+## Key Files to Know
 
 ### Configuration
 - `pubspec.yaml` - Dependencies
@@ -91,7 +91,7 @@ flutter run
 - `lib/features/auth/presentation/controllers/auth_controller.dart` - State management
 - `lib/features/shared/providers/auth_providers.dart` - Riverpod providers
 
-## 🎨 Customization
+## Customization
 
 ### Change App Name
 Update in:
@@ -105,7 +105,7 @@ Edit: `lib/core/theme/app_theme.dart`
 ### Modify Firebase Config
 Replace: `android/app/google-services.json`
 
-## ❓ Troubleshooting
+## Troubleshooting
 
 ### Issue: Build Errors
 **Solution:**
@@ -133,7 +133,7 @@ dart run build_runner build --delete-conflicting-outputs
 - For code generation changes, do a hot restart (not reload)
 - Or rebuild completely: `flutter run`
 
-## 🔐 Firebase Setup (If Needed)
+## Firebase Setup (If Needed)
 
 If you need to set up your own Firebase project:
 
@@ -146,7 +146,7 @@ If you need to set up your own Firebase project:
 7. Create Firestore database
 8. Enable Firebase Storage
 
-## 📚 Learning Resources
+## Learning Resources
 
 ### Flutter
 - [Flutter Docs](https://docs.flutter.dev/)
@@ -163,7 +163,7 @@ If you need to set up your own Firebase project:
 ### Go Router
 - [Go Router Docs](https://pub.dev/packages/go_router)
 
-## 🎯 Next Development Steps
+## Next Development Steps
 
 Ready to continue? Check out:
 - `PHASE1_COMPLETE.md` for what's done
@@ -172,4 +172,4 @@ Ready to continue? Check out:
 
 ---
 
-**Happy Coding! 🚀**
+**Happy Coding! **

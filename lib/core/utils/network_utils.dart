@@ -5,21 +5,21 @@ class NetworkUtils {
   /// Check if the device has network connectivity
   static Future<bool> hasNetworkConnection() async {
     try {
-      developer.log('🌐 Checking network connectivity...', name: 'NetworkUtils');
+      developer.log(' Checking network connectivity...', name: 'NetworkUtils');
       
       // Try to ping Google's DNS server
       final result = await InternetAddress.lookup('google.com')
           .timeout(const Duration(seconds: 10));
       
       final hasConnection = result.isNotEmpty && result[0].rawAddress.isNotEmpty;
-      developer.log('🌐 Network connection: ${hasConnection ? "Available" : "Not available"}', name: 'NetworkUtils');
+      developer.log(' Network connection: ${hasConnection ? "Available" : "Not available"}', name: 'NetworkUtils');
       
       return hasConnection;
     } on SocketException catch (e) {
-      developer.log('❌ SocketException during connectivity check: $e', name: 'NetworkUtils');
+      developer.log(' SocketException during connectivity check: $e', name: 'NetworkUtils');
       return false;
     } catch (e) {
-      developer.log('❌ Exception during connectivity check: $e', name: 'NetworkUtils');
+      developer.log(' Exception during connectivity check: $e', name: 'NetworkUtils');
       return false;
     }
   }
@@ -27,7 +27,7 @@ class NetworkUtils {
   /// Check Firebase connectivity specifically
   static Future<bool> canReachFirebase() async {
     try {
-      developer.log('🔥 Checking Firebase connectivity...', name: 'NetworkUtils');
+      developer.log(' Checking Firebase connectivity...', name: 'NetworkUtils');
       
       // Try to reach Firebase Auth and Firestore endpoints
       final futures = await Future.wait([
@@ -38,11 +38,11 @@ class NetworkUtils {
       final canReach = futures.every((result) => 
           result.isNotEmpty && result[0].rawAddress.isNotEmpty);
       
-      developer.log('🔥 Firebase connectivity: ${canReach ? "Available" : "Not available"}', name: 'NetworkUtils');
+      developer.log(' Firebase connectivity: ${canReach ? "Available" : "Not available"}', name: 'NetworkUtils');
       
       return canReach;
     } catch (e) {
-      developer.log('❌ Exception during Firebase connectivity check: $e', name: 'NetworkUtils');
+      developer.log(' Exception during Firebase connectivity check: $e', name: 'NetworkUtils');
       return false;
     }
   }
